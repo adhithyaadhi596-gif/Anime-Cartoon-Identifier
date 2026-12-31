@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime &amp; Cartoon Identifier</title>
+  <style>
+    :root {
+      --bg-deep: #fff8fa;
+      --bg-mid: #ffe8f0;
+      --bg-blue: #fdf2f8;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(244, 143, 177, 0.45);
+      --text-main: #4a2033;
+      --text-muted: #7c4d63;
+      --neon-purple: #e879a8;
+      --neon-pink: #f472b6;
+      --neon-cyan: #ec4899;
+      --success: #10b981;
+      --warning: #d97706;
+      --danger: #e11d48;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-deep) 0%, var(--bg-mid) 48%, var(--bg-blue) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      line-height: 1.55;
+      position: relative;
+    }
+
+    /* Cute SFW anime background gallery mosaic */
+    .anime-bg-mosaic {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .anime-bg-tile {
+      background-size: cover;
+      background-position: center top;
+      opacity: 0.95;
+      filter: saturate(1.12) brightness(0.98);
+      transform: scale(1.03);
+      animation: bgDrift 20s ease-in-out infinite alternate;
+    }
+
+    .anime-bg-tile.tile-1 {
+      background-image: url("/static/bg/anime_bg_1.jpg");
+    }
+
+    .anime-bg-tile.tile-2 {
+      background-image: url("/static/bg/anime_bg_2.jpg");
+      animation-delay: -6s;
+    }
+
+    .anime-bg-tile.tile-3 {
+      background-image: url("/static/bg/anime_bg_3.jpg");
+      animation-delay: -12s;
+    }
+
+    .anime-bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(135deg, rgba(255, 248, 251, 0.24) 0%, rgba(255, 218, 232, 0.16) 50%, rgba(255, 246, 250, 0.26) 100%);
+    }
+
+    @keyframes bgDrift {
+      from { transform: scale(1.02) translateY(0); }
+      to { transform: scale(1.08) translateY(-10px); }
+    }
+
+    @media (max-width: 720px) {
+      .anime-bg-mosaic {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, 1fr);
+      }
+    }
+
+    /* Ambient anime-inspired neon orbs */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, var(--neon-purple), transparent 70%);
+      top: -100px;
+      left: -80px;
+    }
+
+    .orb-2 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, var(--neon-pink), transparent 70%);
+      top: 24%;
+      right: -110px;
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, var(--neon-cyan), transparent 70%);
+      bottom: -140px;
+      left: 25%;
+      opacity: 0.28;
+      animation-delay: -7s;
+    }
+
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(28px, -22px) scale(1.08); }
+    }
+
+    /* Subtle sparkle grid overlay */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 18%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 82% 12%, rgba(34, 211, 238, 0.65), transparent),
+        radial-gradient(2px 2px at 72% 62%, rgba(255, 79, 216, 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 26% 78%, rgba(168, 85, 247, 0.6), transparent),
+        radial-gradient(1px 1px at 52% 35%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 90% 84%, rgba(255, 255, 255, 0.4), transparent);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    /* Header */
+    .hero {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 192, 214, 0.42);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      color: #9d174d;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.12;
+      background: linear-gradient(90deg, #9d174d 0%, #db2777 45%, #f472b6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(244, 114, 182, 0.25));
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.04rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .sparkle-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 14px;
+      opacity: 0.85;
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 14px 36px rgba(219, 39, 119, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      padding: 28px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .upload-card:hover {
+      border-color: rgba(236, 72, 153, 0.55);
+    }
+
+    /* Drag & Drop Area */
+    .drop-zone {
+      position: relative;
+      border: 2px dashed rgba(236, 72, 153, 0.45);
+      border-radius: var(--radius-md);
+      padding: 42px 24px;
+      text-align: center;
+      cursor: pointer;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.65), rgba(255, 224, 236, 0.45));
+      transition: all 0.25s ease;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.dragover {
+      border-color: var(--neon-cyan);
+      background: linear-gradient(145deg, rgba(255, 79, 216, 0.13), rgba(34, 211, 238, 0.12));
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .drop-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(255, 79, 216, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--neon-cyan);
+    }
+
+    .drop-zone h2 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .drop-zone p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .browse-link {
+      color: var(--neon-cyan);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .file-limits {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #9e94c5;
+    }
+
+    /* Preview Container */
+    .preview-area {
+      display: none;
+      margin-top: 22px;
+      align-items: center;
+      gap: 20px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 245, 249, 0.85);
+      border: 1px solid rgba(244, 143, 177, 0.45);
+    }
+
+    .preview-area.show {
+      display: flex;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .preview-img-wrap {
+      flex-shrink: 0;
+      width: 148px;
+      height: 148px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
+      background: #0d0822;
+    }
+
+    .preview-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .preview-meta .filename {
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .preview-meta .filesize {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .privacy-note {
+      font-size: 0.8rem;
+      color: #9d174d;
+      margin-bottom: 12px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 224, 236, 0.7);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      color: #831843;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: rgba(251, 113, 133, 0.5);
+    }
+
+    /* Main Action Button */
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 34px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+      background-size: 200% auto;
+      box-shadow: 0 8px 28px rgba(255, 79, 216, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.4s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-position: right center;
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 34px rgba(34, 211, 238, 0.42);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Error Banner */
+    .error-banner {
+      display: none;
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 228, 232, 0.92);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      color: #9f1239;
+      font-size: 0.94rem;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .error-banner.show {
+      display: flex;
+      animation: fadeInUp 0.25s ease;
+    }
+
+    /* Loading Overlay Card */
+    .loading-card {
+      display: none;
+      margin-top: 26px;
+      text-align: center;
+      padding: 38px 24px;
+    }
+
+    .loading-card.show {
+      display: block;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .scanner-ring {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 4px solid rgba(168, 85, 247, 0.22);
+      border-top-color: var(--neon-cyan);
+      border-right-color: var(--neon-pink);
+      animation: spin 0.95s linear infinite;
+      box-shadow: 0 0 26px rgba(34, 211, 238, 0.32);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .loading-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Results Section */
+    .results-section {
+      display: none;
+      margin-top: 28px;
+      gap: 18px;
+      flex-direction: column;
+    }
+
+    .results-section.show {
+      display: flex;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .greeting-banner {
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(255, 228, 238, 0.9), rgba(255, 255, 255, 0.92));
+      border: 1px solid rgba(244, 143, 177, 0.55);
+      color: #831843;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .not-animated-banner {
+      display: none;
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+    }
+
+    .not-animated-banner.show {
+      display: block;
+    }
+
+    .not-animated-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #fde68a;
+    }
+
+    /* Hero Result Card */
+    .result-hero {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255, 79, 216, 0.12), transparent 45%, rgba(34, 211, 238, 0.1));
+      pointer-events: none;
+    }
+
+    .result-hero-top {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .character-name {
+      font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.12;
+      background: linear-gradient(90deg, #831843, #db2777, #ec4899);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .series-name {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--neon-cyan);
+    }
+
+    .confidence-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .confidence-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .confidence-high {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #065f46;
+    }
+    .confidence-high .confidence-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
+
+    .confidence-medium {
+      background: rgba(217, 119, 6, 0.14);
+      border-color: rgba(217, 119, 6, 0.45);
+      color: #92400e;
+    }
+    .confidence-medium .confidence-dot { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+
+    .confidence-low {
+      background: rgba(225, 29, 72, 0.12);
+      border-color: rgba(225, 29, 72, 0.45);
+      color: #9f1239;
+    }
+    .confidence-low .confidence-dot { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+
+    .meta-chips {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: rgba(255, 228, 238, 0.72);
+      border: 1px solid rgba(244, 143, 177, 0.45);
+      color: #831843;
+    }
+
+    .chip-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Info Grid Cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .info-card {
+      padding: 22px;
+    }
+
+    .info-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(34, 211, 238, 0.42);
+      box-shadow: 0 14px 36px rgba(10, 6, 30, 0.52), 0 0 18px rgba(168, 85, 247, 0.14);
+    }
+
+    .info-card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9d174d;
+      margin-bottom: 12px;
+    }
+
+    .card-title .accent-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-pink);
+      box-shadow: 0 0 10px var(--neon-pink);
+    }
+
+    .card-title.cyan .accent-dot {
+      background: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    .card-title.purple .accent-dot {
+      background: var(--neon-purple);
+      box-shadow: 0 0 10px var(--neon-purple);
+    }
+
+    .card-text {
+      color: #4a2033;
+      font-size: 0.96rem;
+    }
+
+    .summary-line {
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .styled-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .styled-list li {
+      position: relative;
+      padding-left: 18px;
+      color: #4a2033;
+      font-size: 0.95rem;
+    }
+
+    .styled-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--neon-cyan);
+      font-size: 0.85rem;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 224, 236, 0.72);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      color: #831843;
+      font-size: 0.88rem;
+    }
+
+    .tag.match-tag {
+      background: rgba(253, 242, 248, 0.9);
+      border-color: rgba(219, 39, 119, 0.42);
+      color: #9d174d;
+    }
+
+    .empty-note {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.92rem;
+    }
+
+    /* 20-Second Animated Mini-Episode Player */
+    .clip-card {
+      padding: 22px;
+    }
+
+    .episode-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .episode-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #9d174d;
+    }
+
+    .clip-mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .clip-tab {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(244, 143, 177, 0.5);
+      color: #7c4d63;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .clip-tab.active {
+      background: linear-gradient(90deg, #ec4899, #f472b6);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.28);
+    }
+
+    .yt-embed-wrap {
+      display: none;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff0f5;
+      border: 1px solid rgba(244, 143, 177, 0.55);
+      box-shadow: 0 12px 28px rgba(219, 39, 119, 0.16);
+    }
+
+    .yt-embed-wrap.show {
+      display: block;
+    }
+
+    .yt-embed-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .yt-status {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: #831843;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .clip-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #100828, #1e1145, #0a1b3f);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 12px 32px rgba(4, 2, 18, 0.55), 0 0 24px rgba(168, 85, 247, 0.22);
+    }
+
+    .clip-bg-blur {
+      position: absolute;
+      inset: -14px;
+      width: calc(100% + 28px);
+      height: calc(100% + 28px);
+      object-fit: cover;
+      filter: blur(22px) brightness(0.42) saturate(1.25);
+      transform: scale(1.1);
+    }
+
+    .clip-character-img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      transition: transform 0.6s ease;
+    }
+
+    .clip-stage.playing.cam-zoom-in .clip-character-img {
+      animation: camZoomIn 5s ease-out forwards;
+    }
+
+    .clip-stage.playing.cam-pan-left .clip-character-img {
+      animation: camPanLeft 5s ease-in-out forwards;
+    }
+
+    .clip-stage.playing.cam-pan-right .clip-character-img {
+      animation: camPanRight 5s ease-in-out forwards;
+    }
+
+    .clip-stage.playing.cam-pulse .clip-character-img {
+      animation: camPulse 5s ease-in-out forwards;
+    }
+
+    @keyframes camZoomIn {
+      0% { transform: scale(1) translateY(0%); }
+      100% { transform: scale(1.18) translateY(-2%); }
+    }
+
+    @keyframes camPanLeft {
+      0% { transform: scale(1.12) translateX(4%); }
+      100% { transform: scale(1.12) translateX(-4%); }
+    }
+
+    @keyframes camPanRight {
+      0% { transform: scale(1.12) translateX(-4%); }
+      100% { transform: scale(1.12) translateX(4%); }
+    }
+
+    @keyframes camPulse {
+      0% { transform: scale(1.02); }
+      35% { transform: scale(1.14); }
+      65% { transform: scale(1.08); }
+      100% { transform: scale(1.16); }
+    }
+
+    .clip-fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .clip-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(255, 79, 216, 0.35));
+      opacity: 0;
+    }
+
+    .clip-flash.active {
+      animation: sceneFlash 0.38s ease-out;
+    }
+
+    @keyframes sceneFlash {
+      0% { opacity: 0.72; }
+      100% { opacity: 0; }
+    }
+
+    .clip-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(to top, rgba(8, 5, 24, 0.92) 0%, rgba(8, 5, 24, 0.14) 48%, rgba(8, 5, 24, 0.42) 100%);
+    }
+
+    .clip-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 4;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(11, 7, 28, 0.78);
+      border: 1px solid rgba(255, 79, 216, 0.6);
+      color: #fdf2f8;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+
+    .clip-scene-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 4;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(11, 7, 28, 0.78);
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      color: #cffafe;
+      font-size: 0.73rem;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .clip-sfx {
+      position: absolute;
+      top: 18%;
+      right: 8%;
+      z-index: 4;
+      font-size: clamp(1.1rem, 3vw, 1.85rem);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.06em;
+      color: #fff;
+      text-shadow: 0 0 14px var(--neon-pink), 3px 3px 0 #7e22ce;
+      transform: rotate(-8deg) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .clip-sfx.pop {
+      animation: sfxPop 1.6s ease-out forwards;
+    }
+
+    @keyframes sfxPop {
+      0% { opacity: 0; transform: rotate(-12deg) scale(0.5); }
+      18% { opacity: 1; transform: rotate(-6deg) scale(1.15); }
+      70% { opacity: 0.95; transform: rotate(-8deg) scale(1); }
+      100% { opacity: 0; transform: rotate(-4deg) scale(1.06); }
+    }
+
+    .clip-caption {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .clip-dialogue-box {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(15, 10, 38, 0.84);
+      border: 1px solid rgba(196, 162, 255, 0.42);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .clip-caption-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--neon-cyan);
+      margin-bottom: 2px;
+    }
+
+    .clip-dialogue-text {
+      font-size: clamp(0.92rem, 2.1vw, 1.12rem);
+      font-weight: 700;
+      color: #fff;
+      min-height: 1.4em;
+    }
+
+    .clip-action-text {
+      font-size: clamp(0.78rem, 1.6vw, 0.88rem);
+      color: #d8b4fe;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      padding-left: 4px;
+    }
+
+    .clip-segments {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .clip-seg-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .clip-seg-btn.active {
+      background: rgba(168, 85, 247, 0.28);
+      border-color: var(--neon-cyan);
+      color: #fff;
+    }
+
+    .clip-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .clip-progress-wrap {
+      flex: 1;
+      min-width: 140px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .clip-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink), var(--neon-cyan));
+      transition: width 0.1s linear;
+    }
+
+    .clip-time {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .clip-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #7c4d63;
+    }
+
+    .btn-clip {
+      background: rgba(255, 224, 236, 0.72);
+      border: 1px solid rgba(236, 72, 153, 0.4);
+      color: #831843;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-clip:hover {
+      background: rgba(244, 114, 182, 0.25);
+      border-color: rgba(219, 39, 119, 0.55);
+    }
+
+    .btn-clip.voice-on {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #065f46;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 38px;
+      color: #968cbd;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        padding: 28px 14px 48px;
+      }
+
+      .glass-card {
+        padding: 20px;
+      }
+
+      .preview-area {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .preview-img-wrap {
+        width: 170px;
+        height: 170px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="anime-bg-mosaic" aria-hidden="true">
+    <div class="anime-bg-tile tile-1"></div>
+    <div class="anime-bg-tile tile-2"></div>
+    <div class="anime-bg-tile tile-3"></div>
+  </div>
+  <div class="anime-bg-overlay" aria-hidden="true"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+  <div class="stars"></div>
+
+  <main class="container">
+    <header class="hero">
+      <div class="badge-pill">
+        <span>✦</span> AI-Powered Character Recognition
+      </div>
+      <h1>Anime &amp; Cartoon Identifier</h1>
+      <p>
+        Upload any anime or cartoon image to uncover the character, series,
+        animation style, abilities, and more using Gemini AI.
+      </p>
+      <div class="sparkle-row" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#ff4fd8">
+          <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" />
+        </svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#22d3ee" style="margin-top: 3px;">
+          <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" />
+        </svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#a855f7">
+          <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" />
+        </svg>
+      </div>
+    </header>
+
+    <section class="glass-card upload-card">
+      <input
+        type="file"
+        id="fileInput"
+        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+        hidden
+      />
+
+      <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Upload an image">
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <h2>Drag &amp; drop your image here</h2>
+        <p>or <span class="browse-link">click to browse</span> from your device</p>
+        <div class="file-limits">Supports JPG, JPEG, PNG, and WEBP • Max size 12 MB</div>
+      </div>
+
+      <div id="previewArea" class="preview-area">
+        <div class="preview-img-wrap">
+          <img id="previewImage" src="" alt="Selected image preview" />
+        </div>
+        <div class="preview-meta">
+          <div id="previewName" class="filename"></div>
+          <div id="previewSize" class="filesize"></div>
+          <div class="privacy-note">
+            Images are processed in memory only and never saved.
+          </div>
+          <button type="button" id="clearBtn" class="btn-ghost">Remove Image</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="identifyBtn" class="btn-primary">
+          <span>✦</span>
+          <span>Identify Character</span>
+        </button>
+      </div>
+
+      <div id="errorBanner" class="error-banner" role="alert">
+        <span>⚠</span>
+        <span id="errorText"></span>
+      </div>
+    </section>
+
+    <section id="loadingCard" class="glass-card loading-card" aria-live="polite">
+      <div class="scanner-ring"></div>
+      <h3>Analyzing image with Gemini AI...</h3>
+      <p>Checking visual clues, character details, and animation style.</p>
+    </section>
+
+    <section id="resultsSection" class="results-section" aria-live="polite">
+      <div id="greetingBanner" class="greeting-banner"></div>
+
+      <article id="clipCard" class="glass-card clip-card">
+        <div class="episode-header">
+          <h3 class="card-title cyan" style="margin-bottom: 0;">
+            <span class="accent-dot"></span>Character Video Clip
+          </h3>
+          <span id="episodeTitle" class="episode-title">Loading clip...</span>
+        </div>
+
+        <div class="clip-mode-tabs">
+          <button type="button" id="tabYoutube" class="clip-tab active">▶ YouTube Video</button>
+          <button type="button" id="tabMiniEpisode" class="clip-tab">✦ 20s Mini-Episode</button>
+        </div>
+
+        <div id="ytEmbedWrap" class="yt-embed-wrap show">
+          <div id="ytStatus" class="yt-status">Searching YouTube for a clip of this character...</div>
+          <iframe
+            id="ytIframe"
+            src=""
+            title="Character YouTube clip"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            style="display: none;"
+          ></iframe>
+        </div>
+
+        <div id="miniEpisodeWrap" style="display: none;">
+        <div id="clipStage" class="clip-stage cam-zoom-in">
+          <img id="clipBgBlur" class="clip-bg-blur" src="" alt="" aria-hidden="true" />
+          <img id="clipCharacterImg" class="clip-character-img" src="" alt="Character mini-episode" />
+          <canvas id="clipFxCanvas" class="clip-fx-canvas"></canvas>
+          <div class="clip-vignette"></div>
+          <div id="clipFlash" class="clip-flash"></div>
+          <div class="clip-badge">✦ 20s Mini-Episode</div>
+          <div id="clipScenePill" class="clip-scene-pill">Scene 1 / 4</div>
+          <div id="clipSfx" class="clip-sfx"></div>
+          <div class="clip-caption">
+            <div id="clipActionText" class="clip-action-text"></div>
+            <div class="clip-dialogue-box">
+              <div id="clipCaptionLabel" class="clip-caption-label">Opening</div>
+              <div id="clipDialogueText" class="clip-dialogue-text">Press Play to watch the 20-second episode.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="clip-segments" role="tablist" aria-label="Episode scenes">
+          <button type="button" class="clip-seg-btn active" data-scene="0">0–5s</button>
+          <button type="button" class="clip-seg-btn" data-scene="1">5–10s</button>
+          <button type="button" class="clip-seg-btn" data-scene="2">10–15s</button>
+          <button type="button" class="clip-seg-btn" data-scene="3">15–20s</button>
+        </div>
+
+        <div class="clip-controls">
+          <button type="button" id="clipPlayBtn" class="btn-clip">▶ Play</button>
+          <button type="button" id="clipReplayBtn" class="btn-clip">↻ Replay</button>
+          <button type="button" id="clipVoiceBtn" class="btn-clip" title="Toggle voice narration">🔇 Voice Off</button>
+          <div class="clip-progress-wrap" aria-label="Episode progress">
+            <div id="clipProgressBar" class="clip-progress-bar"></div>
+          </div>
+          <span id="clipTime" class="clip-time">00:00 / 00:20</span>
+        </div>
+
+        <p id="clipNote" class="clip-note">
+          Plays directly in the page as a 4-scene animated mini-episode powered by Gemini AI.
+        </p>
+        </div>
+      </article>
+
+      <div id="notAnimatedBanner" class="not-animated-banner">
+        <strong>Not an anime or cartoon image</strong>
+        <span id="notAnimatedText"></span>
+      </div>
+
+      <div class="glass-card result-hero">
+        <div class="result-hero-top">
+          <div>
+            <h2 id="characterName" class="character-name"></h2>
+            <div id="seriesName" class="series-name"></div>
+          </div>
+          <div id="confidenceBadge" class="confidence-badge confidence-medium">
+            <span class="confidence-dot"></span>
+            <span id="confidenceText">Confidence</span>
+          </div>
+        </div>
+        <div class="meta-chips">
+          <span class="chip">
+            <span class="chip-label">Type:</span>
+            <strong id="characterType"></strong>
+          </span>
+          <span class="chip">
+            <span class="chip-label">First Appearance:</span>
+            <strong id="firstAppearance"></strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <article class="glass-card info-card full-width">
+          <h3 class="card-title cyan"><span class="accent-dot"></span>Character Details</h3>
+          <p id="descriptionText" class="card-text"></p>
+          <p id="whatItShowsText" class="summary-line"></p>
+        </article>
+
+        <article class="glass-card info-card">
+          <h3 class="card-title"><span class="accent-dot"></span>Personality</h3>
+          <p id="personalityText" class="card-text"></p>
+        </article>
+
+        <article class="glass-card info-card">
+          <h3 class="card-title purple"><span class="accent-dot"></span>Animation Style</h3>
+          <p id="animationStyleText" class="card-text"></p>
+        </article>
+
+        <article class="glass-card info-card">
+          <h3 class="card-title cyan"><span class="accent-dot"></span>Abilities</h3>
+          <div id="abilitiesContainer"></div>
+        </article>
+
+        <article class="glass-card info-card">
+          <h3 class="card-title"><span class="accent-dot"></span>Relationships</h3>
+          <ul id="relationshipsList" class="styled-list"></ul>
+          <p id="relationshipsEmpty" class="empty-note" style="display: none;">No known relationships listed.</p>
+        </article>
+
+        <article class="glass-card info-card full-width">
+          <h3 class="card-title purple"><span class="accent-dot"></span>Visible Clues</h3>
+          <ul id="cluesList" class="styled-list"></ul>
+          <p id="cluesEmpty" class="empty-note" style="display: none;">No specific visual clues listed.</p>
+        </article>
+
+        <article id="possibleMatchesCard" class="glass-card info-card full-width" style="display: none;">
+          <h3 class="card-title"><span class="accent-dot"></span>Possible Matches</h3>
+          <div id="possibleMatchesContainer" class="tag-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      Built with Flask, Pillow, Pydantic &amp; Gemini AI • Uploaded photos are never stored.
+    </footer>
+  </main>
+
+  <script>
+    const MAX_FILE_SIZE_BYTES = 12 * 1024 * 1024;
+    const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
+    const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+    const fileInput = document.getElementById("fileInput");
+    const dropZone = document.getElementById("dropZone");
+    const previewArea = document.getElementById("previewArea");
+    const previewImage = document.getElementById("previewImage");
+    const previewName = document.getElementById("previewName");
+    const previewSize = document.getElementById("previewSize");
+    const clearBtn = document.getElementById("clearBtn");
+    const identifyBtn = document.getElementById("identifyBtn");
+    const errorBanner = document.getElementById("errorBanner");
+    const errorText = document.getElementById("errorText");
+    const loadingCard = document.getElementById("loadingCard");
+    const resultsSection = document.getElementById("resultsSection");
+
+    let selectedFile = null;
+    let previewObjectUrl = null;
+    const CLIP_DURATION_MS = 20000;
+    const SCENE_DURATION_MS = 5000;
+    let clipElapsedMs = 0;
+    let clipPlaying = false;
+    let clipLastTick = 0;
+    let clipRafId = null;
+    let clipScenes = [];
+    let currentSceneIdx = -1;
+    let voiceEnabled = false;
+    let fxParticles = [];
+    let lastDrawnEffect = "";
+
+    const clipStage = document.getElementById("clipStage");
+    const clipBgBlur = document.getElementById("clipBgBlur");
+    const clipCharacterImg = document.getElementById("clipCharacterImg");
+    const clipFxCanvas = document.getElementById("clipFxCanvas");
+    const clipFlash = document.getElementById("clipFlash");
+    const clipScenePill = document.getElementById("clipScenePill");
+    const clipSfx = document.getElementById("clipSfx");
+    const clipActionText = document.getElementById("clipActionText");
+    const clipCaptionLabel = document.getElementById("clipCaptionLabel");
+    const clipDialogueText = document.getElementById("clipDialogueText");
+    const episodeTitleEl = document.getElementById("episodeTitle");
+    const clipPlayBtn = document.getElementById("clipPlayBtn");
+    const clipReplayBtn = document.getElementById("clipReplayBtn");
+    const clipVoiceBtn = document.getElementById("clipVoiceBtn");
+    const clipProgressBar = document.getElementById("clipProgressBar");
+    const clipTime = document.getElementById("clipTime");
+    const clipNote = document.getElementById("clipNote");
+    const segButtons = Array.from(document.querySelectorAll(".clip-seg-btn"));
+    const fxCtx = clipFxCanvas.getContext("2d");
+    const tabYoutube = document.getElementById("tabYoutube");
+    const tabMiniEpisode = document.getElementById("tabMiniEpisode");
+    const ytEmbedWrap = document.getElementById("ytEmbedWrap");
+    const ytStatus = document.getElementById("ytStatus");
+    const ytIframe = document.getElementById("ytIframe");
+    const miniEpisodeWrap = document.getElementById("miniEpisodeWrap");
+
+    function showClipTab(mode) {
+      const isYt = mode === "youtube";
+      tabYoutube.classList.toggle("active", isYt);
+      tabMiniEpisode.classList.toggle("active", !isYt);
+      ytEmbedWrap.classList.toggle("show", isYt);
+      miniEpisodeWrap.style.display = isYt ? "none" : "block";
+      if (isYt) {
+        stopClipLoop();
+      } else {
+        resizeFxCanvas();
+      }
+    }
+
+    tabYoutube.addEventListener("click", () => showClipTab("youtube"));
+    tabMiniEpisode.addEventListener("click", () => showClipTab("mini"));
+
+    function resizeFxCanvas() {
+      const rect = clipStage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      clipFxCanvas.width = rect.width;
+      clipFxCanvas.height = rect.height;
+    }
+
+    function initParticles(effect) {
+      fxParticles = [];
+      const w = clipFxCanvas.width || 640;
+      const h = clipFxCanvas.height || 360;
+      const count = effect === "speedlines" ? 26 : 34;
+      for (let i = 0; i < count; i++) {
+        fxParticles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: effect === "petals" ? 0.9 + Math.random() * 1.2 : -(0.5 + Math.random() * 1.3),
+          size: effect === "petals" ? 4 + Math.random() * 5 : 2 + Math.random() * 3.5,
+          angle: Math.random() * Math.PI * 2,
+          alpha: 0.35 + Math.random() * 0.6,
+          color: ["#ff4fd8", "#22d3ee", "#a855f7", "#ffffff"][i % 4],
+        });
+      }
+      lastDrawnEffect = effect;
+    }
+
+    function drawFxFrame(effect) {
+      if (!fxCtx) return;
+      const w = clipFxCanvas.width;
+      const h = clipFxCanvas.height;
+      if (!w || !h) return;
+
+      if (effect !== lastDrawnEffect || fxParticles.length === 0) {
+        initParticles(effect);
+      }
+
+      fxCtx.clearRect(0, 0, w, h);
+
+      if (effect === "speedlines") {
+        const cx = w / 2;
+        const cy = h / 2;
+        fxCtx.save();
+        for (let i = 0; i < fxParticles.length; i++) {
+          const p = fxParticles[i];
+          p.angle += 0.015;
+          const r1 = Math.min(w, h) * 0.34;
+          const r2 = Math.max(w, h) * 0.72;
+          fxCtx.strokeStyle = i % 2 === 0 ? "rgba(34,211,238,0.28)" : "rgba(255,79,216,0.24)";
+          fxCtx.lineWidth = 1.5 + (i % 3);
+          fxCtx.beginPath();
+          fxCtx.moveTo(cx + Math.cos(p.angle) * r1, cy + Math.sin(p.angle) * r1);
+          fxCtx.lineTo(cx + Math.cos(p.angle) * r2, cy + Math.sin(p.angle) * r2);
+          fxCtx.stroke();
+        }
+        fxCtx.restore();
+      } else if (effect === "energy") {
+        const cx = w / 2;
+        const cy = h / 2;
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+        const grad = fxCtx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(w, h) * (0.42 + pulse * 0.08));
+        grad.addColorStop(0, "rgba(168,85,247,0.0)");
+        grad.addColorStop(0.7, "rgba(34,211,238,0.18)");
+        grad.addColorStop(1, "rgba(255,79,216,0.32)");
+        fxCtx.fillStyle = grad;
+        fxCtx.fillRect(0, 0, w, h);
+      }
+
+      for (const p of fxParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) p.y = h + 10;
+        if (p.y > h + 10) p.y = -10;
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+
+        fxCtx.save();
+        fxCtx.globalAlpha = p.alpha;
+        fxCtx.fillStyle = p.color;
+        if (effect === "petals") {
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.angle + performance.now() / 1200);
+          fxCtx.beginPath();
+          fxCtx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+          fxCtx.fill();
+        } else {
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
+    }
+
+    function speakLine(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.02;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        // Ignore speech errors silently
+      }
+    }
+
+    function formatClipSeconds(ms) {
+      const sec = Math.min(20, Math.floor(ms / 1000));
+      return "00:" + String(sec).padStart(2, "0") + " / 00:20";
+    }
+
+    function applyCameraClass(cam) {
+      clipStage.classList.remove("cam-zoom-in", "cam-pan-left", "cam-pan-right", "cam-pulse");
+      clipStage.classList.add("cam-" + (cam || "zoom-in"));
+      clipCharacterImg.style.animation = "none";
+      void clipCharacterImg.offsetWidth;
+      clipCharacterImg.style.animation = "";
+    }
+
+    function triggerSceneEnter(idx) {
+      const scene = clipScenes[idx];
+      if (!scene) return;
+      currentSceneIdx = idx;
+
+      clipScenePill.textContent = "Scene " + (idx + 1) + " / 4";
+      clipCaptionLabel.textContent = scene.scene_title || ("Scene " + (idx + 1));
+      clipActionText.textContent = scene.action || "";
+      applyCameraClass(scene.camera);
+
+      // Flash transition
+      clipFlash.classList.remove("active");
+      void clipFlash.offsetWidth;
+      clipFlash.classList.add("active");
+
+      // Comic SFX pop
+      if (scene.sfx) {
+        clipSfx.textContent = scene.sfx;
+        clipSfx.classList.remove("pop");
+        void clipSfx.offsetWidth;
+        clipSfx.classList.add("pop");
+      }
+
+      segButtons.forEach((btn, i) => {
+        btn.classList.toggle("active", i === idx);
+      });
+
+      if (clipPlaying) {
+        speakLine(scene.dialogue || scene.action || "");
+      }
+    }
+
+    function renderClipProgress() {
+      const pct = Math.min(100, (clipElapsedMs / CLIP_DURATION_MS) * 100);
+      clipProgressBar.style.width = pct.toFixed(2) + "%";
+      clipTime.textContent = formatClipSeconds(clipElapsedMs);
+
+      if (!clipScenes.length) return;
+      const idx = Math.min(clipScenes.length - 1, Math.floor(clipElapsedMs / SCENE_DURATION_MS));
+      if (idx !== currentSceneIdx) {
+        triggerSceneEnter(idx);
+      }
+
+      const scene = clipScenes[idx];
+      const sceneElapsed = clipElapsedMs - idx * SCENE_DURATION_MS;
+      const fullLine = scene.dialogue || "";
+      const visibleChars = Math.min(fullLine.length, Math.max(1, Math.floor((sceneElapsed / 2200) * fullLine.length)));
+      clipDialogueText.textContent = fullLine.slice(0, visibleChars);
+
+      drawFxFrame(scene.effect || "sparkles");
+    }
+
+    function stopClipLoop() {
+      if (clipRafId !== null) {
+        cancelAnimationFrame(clipRafId);
+        clipRafId = null;
+      }
+      clipPlaying = false;
+      clipStage.classList.remove("playing");
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      clipPlayBtn.textContent = clipElapsedMs >= CLIP_DURATION_MS ? "↻ Play Again" : "▶ Play";
+    }
+
+    function tickClip(now) {
+      if (!clipPlaying) return;
+      const delta = now - clipLastTick;
+      clipLastTick = now;
+      clipElapsedMs = Math.min(CLIP_DURATION_MS, clipElapsedMs + delta);
+      renderClipProgress();
+
+      if (clipElapsedMs >= CLIP_DURATION_MS) {
+        stopClipLoop();
+        return;
+      }
+      clipRafId = requestAnimationFrame(tickClip);
+    }
+
+    function startClip() {
+      resizeFxCanvas();
+      if (clipElapsedMs >= CLIP_DURATION_MS) {
+        resetClipAnimation();
+      }
+      clipPlaying = true;
+      clipLastTick = performance.now();
+      clipStage.classList.add("playing");
+      clipPlayBtn.textContent = "❚❚ Pause";
+      if (currentSceneIdx >= 0 && clipScenes[currentSceneIdx]) {
+        speakLine(clipScenes[currentSceneIdx].dialogue || "");
+      }
+      clipRafId = requestAnimationFrame(tickClip);
+    }
+
+    function resetClipAnimation() {
+      clipElapsedMs = 0;
+      currentSceneIdx = -1;
+      lastDrawnEffect = "";
+      renderClipProgress();
+    }
+
+    function buildFallbackEpisode(data) {
+      const name = data.character_name && data.character_name !== "Unknown" ? data.character_name : "Our Hero";
+      const series = data.anime_or_cartoon_name && data.anime_or_cartoon_name !== "Unknown" ? data.anime_or_cartoon_name : "the animated world";
+      const power = Array.isArray(data.abilities) && data.abilities.length ? data.abilities[0] : "signature charm";
+      return {
+        episode_title: name + ": Mini Spotlight",
+        scenes: [
+          {
+            scene_title: "Grand Entrance",
+            action: name + " appears from " + series + " in a burst of neon light.",
+            dialogue: data.greeting || "Hey everyone! Ready for action?",
+            sfx: "FLASH!",
+            effect: "sparkles",
+            camera: "zoom-in",
+          },
+          {
+            scene_title: "A Sudden Spark",
+            action: "The scene shifts as " + name + " strikes a confident pose.",
+            dialogue: "Watch closely—things are just getting started!",
+            sfx: "WHOOSH!",
+            effect: "speedlines",
+            camera: "pan-right",
+          },
+          {
+            scene_title: "Signature Moment",
+            action: name + " shows off " + power + " across the glowing sky.",
+            dialogue: "Time to bring out " + power + "!",
+            sfx: "ENERGY!",
+            effect: "energy",
+            camera: "pulse",
+          },
+          {
+            scene_title: "Victory Outro",
+            action: "Petals drift gently as the 20-second mini-episode wraps up.",
+            dialogue: "Thanks for watching! See you next episode!",
+            sfx: "SPARKLE!",
+            effect: "petals",
+            camera: "pan-left",
+          },
+        ],
+      };
+    }
+
+    async function loadYoutubeClip(data) {
+      ytIframe.style.display = "none";
+      ytIframe.src = "";
+      ytStatus.style.display = "flex";
+      ytStatus.textContent = "Searching YouTube for a clip of this character...";
+      showClipTab("youtube");
+
+      try {
+        const res = await fetch("/youtube_clip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            character_name: data.character_name,
+            anime_or_cartoon_name: data.anime_or_cartoon_name,
+          }),
+        });
+        const payload = await res.json().catch(() => null);
+        if (!res.ok || !payload || !payload.embed_url) {
+          ytStatus.textContent = "No embeddable YouTube clip found — switching to the 20s Mini-Episode!";
+          setTimeout(() => showClipTab("mini"), 900);
+          return;
+        }
+        ytIframe.src = payload.embed_url;
+        ytStatus.style.display = "none";
+        ytIframe.style.display = "block";
+        episodeTitleEl.textContent = (data.character_name || "Character") + " • YouTube Clip";
+      } catch {
+        ytStatus.textContent = "Could not load YouTube right now — switching to the 20s Mini-Episode!";
+        setTimeout(() => showClipTab("mini"), 900);
+      }
+    }
+
+    async function setupClipPlayer(data) {
+      stopClipLoop();
+      if (previewObjectUrl) {
+        clipBgBlur.src = previewObjectUrl;
+        clipCharacterImg.src = previewObjectUrl;
+      }
+
+      // Prepare the 20-second mini-episode in the background
+      const fallbackEp = buildFallbackEpisode(data);
+      episodeTitleEl.textContent = fallbackEp.episode_title;
+      clipScenes = fallbackEp.scenes;
+      clipNote.textContent = "Playing 20-second animated mini-episode directly in the page.";
+      resetClipAnimation();
+
+      // Load embedded YouTube video directly in the webpage first
+      loadYoutubeClip(data);
+
+      // Upgrade in place with a custom Gemini-written 20s mini-episode
+      try {
+        const res = await fetch("/mini_episode", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            character_name: data.character_name,
+            anime_or_cartoon_name: data.anime_or_cartoon_name,
+            personality: data.personality,
+            abilities: data.abilities,
+          }),
+        });
+        if (!res.ok) {
+          clipNote.textContent = "Playing 20-second animated mini-episode directly in the page.";
+          return;
+        }
+        const payload = await res.json();
+        if (payload && payload.episode && Array.isArray(payload.episode.scenes) && payload.episode.scenes.length === 4) {
+          episodeTitleEl.textContent = payload.episode.episode_title || fallbackEp.episode_title;
+          clipScenes = payload.episode.scenes;
+          currentSceneIdx = -1;
+          clipNote.textContent = "Custom 20-second mini-episode written by Gemini AI and played right here in the page.";
+          renderClipProgress();
+        }
+      } catch {
+        clipNote.textContent = "Playing 20-second animated mini-episode directly in the page.";
+      }
+    }
+
+    segButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.scene) || 0;
+        clipElapsedMs = idx * SCENE_DURATION_MS + 10;
+        currentSceneIdx = -1;
+        renderClipProgress();
+      });
+    });
+
+    clipPlayBtn.addEventListener("click", () => {
+      if (clipPlaying) {
+        stopClipLoop();
+      } else {
+        startClip();
+      }
+    });
+
+    clipReplayBtn.addEventListener("click", () => {
+      stopClipLoop();
+      resetClipAnimation();
+      startClip();
+    });
+
+    clipVoiceBtn.addEventListener("click", () => {
+      voiceEnabled = !voiceEnabled;
+      clipVoiceBtn.classList.toggle("voice-on", voiceEnabled);
+      clipVoiceBtn.textContent = voiceEnabled ? "🔊 Voice On" : "🔇 Voice Off";
+      if (!voiceEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      } else if (voiceEnabled && clipPlaying && clipScenes[currentSceneIdx]) {
+        speakLine(clipScenes[currentSceneIdx].dialogue || "");
+      }
+    });
+
+    window.addEventListener("resize", resizeFxCanvas);
+
+    function showError(message) {
+      errorText.textContent = message;
+      errorBanner.classList.add("show");
+    }
+
+    function hideError() {
+      errorBanner.classList.remove("show");
+      errorText.textContent = "";
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(1) + " KB";
+      }
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function getFileExtension(name) {
+      const idx = name.lastIndexOf(".");
+      return idx === -1 ? "" : name.slice(idx + 1).toLowerCase();
+    }
+
+    function clearSelection() {
+      stopClipLoop();
+      selectedFile = null;
+      fileInput.value = "";
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+      previewImage.src = "";
+      previewArea.classList.remove("show");
+      hideError();
+    }
+
+    function handleFile(file) {
+      hideError();
+      if (!file) {
+        return;
+      }
+
+      const ext = getFileExtension(file.name);
+      const validExt = ALLOWED_EXTENSIONS.includes(ext);
+      const validMime = !file.type || ALLOWED_MIME_TYPES.includes(file.type);
+
+      if (!validExt || !validMime) {
+        clearSelection();
+        showError("Unsupported file format. Please upload a JPG, JPEG, PNG, or WEBP image.");
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        clearSelection();
+        showError("Image exceeds the 12 MB limit. Please upload a smaller image.");
+        return;
+      }
+
+      selectedFile = file;
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+      }
+      previewObjectUrl = URL.createObjectURL(file);
+      previewImage.src = previewObjectUrl;
+      previewName.textContent = file.name;
+      previewSize.textContent = formatFileSize(file.size);
+      previewArea.classList.add("show");
+      resultsSection.classList.remove("show");
+    }
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+      }
+    });
+
+    ["dragenter", "dragover"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove("dragover");
+      });
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length > 0) {
+        handleFile(files[0]);
+      }
+    });
+
+    clearBtn.addEventListener("click", clearSelection);
+
+    function setText(id, value, fallback = "Unknown") {
+      document.getElementById(id).textContent =
+        value && String(value).trim() ? value : fallback;
+    }
+
+    function renderResults(data) {
+      setText("greetingBanner", data.greeting, "Here is what I found!");
+      setText("characterName", data.character_name, "Unknown");
+      setText("seriesName", data.anime_or_cartoon_name, "Unknown Series");
+      setText("characterType", data.character_type, "Unknown");
+      setText("firstAppearance", data.first_appearance, "Unknown");
+      setText("descriptionText", data.description, "No description available.");
+      setText("personalityText", data.personality, "Unknown");
+      setText("animationStyleText", data.animation_style, "Unknown");
+
+      const whatItShowsEl = document.getElementById("whatItShowsText");
+      if (data.what_it_shows && data.what_it_shows.trim()) {
+        whatItShowsEl.textContent = "Summary: " + data.what_it_shows;
+        whatItShowsEl.style.display = "block";
+      } else {
+        whatItShowsEl.style.display = "none";
+      }
+
+      // Non-anime/cartoon banner
+      const notAnimatedBanner = document.getElementById("notAnimatedBanner");
+      const notAnimatedText = document.getElementById("notAnimatedText");
+      if (data.is_anime_or_cartoon === false) {
+        notAnimatedText.textContent =
+          data.what_it_shows || "This image does not appear to show an anime or cartoon.";
+        notAnimatedBanner.classList.add("show");
+      } else {
+        notAnimatedBanner.classList.remove("show");
+      }
+
+      // Confidence badge
+      const confidence = data.confidence || "Low";
+      const badge = document.getElementById("confidenceBadge");
+      const confidenceText = document.getElementById("confidenceText");
+      badge.className = "confidence-badge";
+      if (confidence === "High") {
+        badge.classList.add("confidence-high");
+      } else if (confidence === "Medium") {
+        badge.classList.add("confidence-medium");
+      } else {
+        badge.classList.add("confidence-low");
+      }
+      confidenceText.textContent = confidence + " Confidence";
+
+      // Abilities tags
+      const abilitiesContainer = document.getElementById("abilitiesContainer");
+      abilitiesContainer.innerHTML = "";
+      const abilities = Array.isArray(data.abilities) ? data.abilities.filter(Boolean) : [];
+      if (abilities.length > 0) {
+        const wrap = document.createElement("div");
+        wrap.className = "tag-list";
+        abilities.forEach((item) => {
+          const span = document.createElement("span");
+          span.className = "tag";
+          span.textContent = item;
+          wrap.appendChild(span);
+        });
+        abilitiesContainer.appendChild(wrap);
+      } else {
+        const p = document.createElement("p");
+        p.className = "empty-note";
+        p.textContent = "Unknown or not applicable.";
+        abilitiesContainer.appendChild(p);
+      }
+
+      // Relationships list
+      const relationshipsList = document.getElementById("relationshipsList");
+      const relationshipsEmpty = document.getElementById("relationshipsEmpty");
+      relationshipsList.innerHTML = "";
+      const relationships = Array.isArray(data.relationships) ? data.relationships.filter(Boolean) : [];
+      if (relationships.length > 0) {
+        relationshipsEmpty.style.display = "none";
+        relationships.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          relationshipsList.appendChild(li);
+        });
+      } else {
+        relationshipsEmpty.style.display = "block";
+      }
+
+      // Visual clues list
+      const cluesList = document.getElementById("cluesList");
+      const cluesEmpty = document.getElementById("cluesEmpty");
+      cluesList.innerHTML = "";
+      const clues = Array.isArray(data.clues) ? data.clues.filter(Boolean) : [];
+      if (clues.length > 0) {
+        cluesEmpty.style.display = "none";
+        clues.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          cluesList.appendChild(li);
+        });
+      } else {
+        cluesEmpty.style.display = "block";
+      }
+
+      // Possible matches
+      const matchesCard = document.getElementById("possibleMatchesCard");
+      const matchesContainer = document.getElementById("possibleMatchesContainer");
+      matchesContainer.innerHTML = "";
+      const matches = Array.isArray(data.possible_matches) ? data.possible_matches.filter(Boolean) : [];
+      if (matches.length > 0) {
+        matches.forEach((item) => {
+          const span = document.createElement("span");
+          span.className = "tag match-tag";
+          span.textContent = item;
+          matchesContainer.appendChild(span);
+        });
+        matchesCard.style.display = "block";
+      } else {
+        matchesCard.style.display = "none";
+      }
+
+      resultsSection.classList.add("show");
+      setupClipPlayer(data);
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    identifyBtn.addEventListener("click", async () => {
+      hideError();
+
+      if (!selectedFile) {
+        showError("No image selected. Please upload a JPG, JPEG, PNG, or WEBP image first.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+
+      identifyBtn.disabled = true;
+      resultsSection.classList.remove("show");
+      loadingCard.classList.add("show");
+
+      try {
+        const response = await fetch("/identify", {
+          method: "POST",
+          body: formData,
+        });
+
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch {
+          payload = null;
+        }
+
+        if (!response.ok) {
+          const message =
+            (payload && payload.error) ||
+            "Could not identify the image right now. Please try again.";
+          showError(message);
+          return;
+        }
+
+        if (!payload || !payload.result) {
+          showError("Received an invalid response from the server. Please try again.");
+          return;
+        }
+
+        renderResults(payload.result);
+      } catch {
+        showError(
+          "Could not reach the server. Please make sure the Flask app is running and check your internet connection."
+        );
+      } finally {
+        loadingCard.classList.remove("show");
+        identifyBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Flask
+Pillow
+google-genai
+python-dotenv
+pydantic
+httpx
